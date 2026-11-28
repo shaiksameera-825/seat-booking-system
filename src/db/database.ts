@@ -52,7 +52,12 @@ class AsyncMutex {
 }
 
 export async function createDatabase(options: DatabaseOptions = {}): Promise<Database> {
-  const databaseUrl = options.databaseUrl?.trim() || process.env.DATABASE_URL?.trim();
+  const databaseUrl =
+    options.databaseUrl !== undefined
+      ? options.databaseUrl.trim()
+      : options.pgliteDir !== undefined
+        ? ''
+        : process.env.DATABASE_URL?.trim() || '';
 
   if (databaseUrl) {
     const sslRequired =

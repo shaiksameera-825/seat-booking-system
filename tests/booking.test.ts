@@ -21,13 +21,16 @@ describe('SeatLock booking guarantees (G1-G5)', () => {
   let app: ReturnType<typeof createApp>;
 
   beforeAll(async () => {
-    db = await createDatabase({ pgliteDir: ':memory:' });
+    db = await createDatabase({
+      databaseUrl: process.env.TEST_DATABASE_URL,
+      pgliteDir: ':memory:',
+    });
     // Short 2-second TTL for fast real-time TTL expiry testing
     app = createApp(db, { holdTtlSeconds: 2 });
   });
 
   afterAll(async () => {
-    await db.close();
+    await db?.close();
   });
 
   it('requires authentication for browsing and booking endpoints', async () => {
