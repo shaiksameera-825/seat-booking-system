@@ -79,13 +79,17 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
     },
   });
 
-  const payload = await res.json().catch(() => ({}));
+  const payload = await res.json().catch(() => null);
   if (!res.ok) {
     const code = payload?.error?.code ?? 'REQUEST_FAILED';
-    const message = payload?.error?.message ?? `Request failed (${res.status})`;
+    const message =
+      payload?.error?.message ??
+      (res.status >= 500
+        ? 'Backend server is not reachable on port 3000. Run "npm start" (http://localhost:3000) or "npm run dev" alongside "npm run dev:web".'
+        : `Request failed (${res.status})`);
     throw new ApiError(res.status, code, message);
   }
-  return payload as T;
+  return (payload ?? {}) as T;
 }
 
 export const api = {

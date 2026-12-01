@@ -1,5 +1,6 @@
 import { createApp } from './app.js';
 import { createDatabase } from './db/database.js';
+import { seedInitialEvents } from './db/seed.js';
 import { sweepExpiredHolds } from './services/bookingService.js';
 
 const port = Number(process.env.PORT || 3000);
@@ -7,6 +8,7 @@ const sweepIntervalMs = Number(process.env.SWEEP_INTERVAL_MS || 5000);
 
 async function start(): Promise<void> {
   const db = await createDatabase();
+  await seedInitialEvents(db);
   const app = createApp(db);
 
   const sweeper = setInterval(() => {

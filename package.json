@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "dev:web": "vite",
+    "dev:all": "node scripts/dev.mjs",
     "build": "tsc -p tsconfig.server.json && vite build",
     "start": "node dist/server/server.js",
     "test": "vitest run",
