@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # SeatLock — Limited-Capacity Event Booking System
 
 SeatLock is a full-stack limited-capacity event booking system built with **TypeScript, Express, React, and PostgreSQL**. It is designed around strict database-level concurrency and consistency guarantees so popular events never oversell, unconfirmed holds automatically release back to inventory, confirmations are idempotent across retries, and every seat reconciles cleanly.
@@ -132,3 +133,7 @@ To run the test suite against an external PostgreSQL database, set `TEST_DATABAS
      - `DATABASE_URL=<your-postgres-connection-string>`
      - `HOLD_TTL_SECONDS=120`
 3. Tables and constraints are created automatically on startup (`CREATE TABLE IF NOT EXISTS ...`).
+=======
+# seat-booking-system
+A concurrent seat reservation and booking system with temporary holds, expiration, idempotent confirmation and secure authorization.
+>>>>>>> origin/main
