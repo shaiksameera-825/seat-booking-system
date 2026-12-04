@@ -5,6 +5,12 @@ This file records the key design prompts, mistakes or subtle gaps caught in AI-g
 ---
 
 ## 1. Initial Architecture & Database Selection
+
+**Date:** 2026-11-28
+
+**Commit:** [33c3552](https://github.com/shaiksameera-825/seat-booking-system/commit/33c3552)
+
+- **Goal**: Build a limited-capacity booking system...
 - **Goal**: Build a limited-capacity booking system where guarantees G1–G5 are enforced by the database engine, while keeping local setup friction-free and production deployment straightforward on managed PostgreSQL.
 - **Mistake / Gap Caught**:
   - An initial instinct for zero-config local dev is to use SQLite locally and PostgreSQL in production. However, mixing SQLite and PostgreSQL introduces SQL dialect drift (`datetime('now')` vs `NOW()`, no `SELECT ... FOR UPDATE` in SQLite, different `JSON` vs `JSONB` handling, and differing concurrency semantics).
@@ -14,6 +20,11 @@ This file records the key design prompts, mistakes or subtle gaps caught in AI-g
 ---
 
 ## 2. Concurrency & PGlite Single-Connection Interleaving
+
+**Date:** 2026-11-28
+
+**Commit:** [c696e74](https://github.com/shaiksameera-825/seat-booking-system/commit/c696e74)
+
 - **Mistake / Gap Caught**:
   - Under `Promise.all` bursts (25 concurrent requests claiming seats), `pg.Pool` checks out a separate TCP connection per transaction so Postgres `SELECT ... FOR UPDATE` blocks competing transactions naturally. On embedded single-connection `PGlite`, firing multiple `BEGIN ... COMMIT` transactions concurrently without a connection checkout queue would interleave queries on the same WASM session (`there is already a transaction in progress`).
 - **Fix Applied**:
@@ -22,6 +33,8 @@ This file records the key design prompts, mistakes or subtle gaps caught in AI-g
 ---
 
 ## 3. Lock Ordering to Prevent Deadlocks
+**Date:** 2026-11-30
+**Commit:** [c696e74](https://github.com/shaiksameera-825/seat-booking-system/commit/c696e74)
 - **Mistake / Gap Caught**:
   - `placeHold` locks the `events` row first. If `confirmHold` or `cancelHold` locked the `holds` row first and then locked the `events` row, a concurrent sweeper/expiry running `events -> holds` alongside a `confirmHold` running `holds -> events` could deadlock under load.
 - **Fix Applied**:
@@ -30,6 +43,8 @@ This file records the key design prompts, mistakes or subtle gaps caught in AI-g
 ---
 
 ## 4. Idempotency vs. Hold Expiry Ordering (G3 Edge Case)
+**Date:** 2026-11-30
+**Commit:** [c696e74](https://github.com/shaiksameera-825/seat-booking-system/commit/c696e74)
 - **Mistake / Gap Caught**:
   - If `confirmHold` checks `hold.status === 'ACTIVE'` or `hold.expires_at > NOW()` *before* checking `idempotency_keys`, then retrying an already-succeeded `confirm` request with the same `Idempotency-Key` *after* the hold's original 2-minute TTL passed could mistakenly reject or see `status = 'CONFIRMED'` as an error instead of replaying the stored booking.
 - **Fix Applied**:
@@ -42,6 +57,8 @@ This file records the key design prompts, mistakes or subtle gaps caught in AI-g
 ---
 
 ## 5. Clock Skew Between App Server and Database (G2)
+**Date:** 2026-11-30
+**Commit:** [c696e74](https://github.com/shaiksameera-825/seat-booking-system/commit/c696e74)
 - **Mistake / Gap Caught**:
   - Computing `expiresAt = new Date(Date.now() + ttl * 1000)` in Node.js while comparing against `NOW()` in PostgreSQL fails if the app host and database server clocks drift even by a few seconds.
 - **Fix Applied**:
@@ -50,6 +67,8 @@ This file records the key design prompts, mistakes or subtle gaps caught in AI-g
 ---
 
 ## 6. Frontend Idempotency Key Persistence
+**Date:** 2026-11-30
+**Commit:** [c696e74](https://github.com/shaiksameera-825/seat-booking-system/commit/c696e74)
 - **Mistake / Gap Caught**:
   - Generating a fresh UUID inside the button click handler (`onClick={() => confirmHold(holdId, crypto.randomUUID())}`) breaks idempotency if the user clicks twice or retries after a network glitch.
 - **Fix Applied**:
@@ -58,6 +77,8 @@ This file records the key design prompts, mistakes or subtle gaps caught in AI-g
 ---
 
 ## 7. Test Execution Environment Check
+**Date:** 2026-11-30
+**Commit:** [c696e74](https://github.com/shaiksameera-825/seat-booking-system/commit/c696e74)
 - **Issue Caught**:
   - Running Vitest + Supertest inside a restricted sandbox returned `connect EACCES 127.0.0.1:<ephemeral-port>` because loopback port binding was blocked by the sandbox.
 - **Resolution**:
