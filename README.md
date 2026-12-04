@@ -134,6 +134,3 @@ To run the test suite against an external PostgreSQL database, set `TEST_DATABAS
      - `HOLD_TTL_SECONDS=120`
 3. Tables and constraints are created automatically on startup (`CREATE TABLE IF NOT EXISTS ...`).
 =======
-# seat-booking-system
-A concurrent seat reservation and booking system with temporary holds, expiration, idempotent confirmation and secure authorization.
->>>>>>> origin/main
